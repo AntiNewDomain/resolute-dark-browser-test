@@ -31,8 +31,8 @@
 <script src="assets/build-webgl.loader.js"></script>
 <script>
 const statusEl=document.getElementById('status'),fill=document.getElementById('fill');
-const DATA=["assets/data-00.b64","assets/data-01.b64","assets/data-02.b64","assets/data-03.b64","assets/data-04.b64","assets/data-05.b64","assets/data-06.b64","assets/data-07.b64"];
-const WASM=["assets/wasm-00.b64","assets/wasm-01.b64","assets/wasm-02.b64","assets/wasm-03.b64","assets/wasm-04.b64","assets/wasm-05.b64","assets/wasm-06.b64","assets/wasm-07.b64"];
+const DATA=["assets/data-p00.b64", "assets/data-p01.b64", "assets/data-p02.b64", "assets/data-p03.b64", "assets/data-p04.b64", "assets/data-p05.b64", "assets/data-p06.b64", "assets/data-p07.b64", "assets/data-p08.b64", "assets/data-p09.b64", "assets/data-p10.b64", "assets/data-p11.b64", "assets/data-p12.b64", "assets/data-p13.b64", "assets/data-p14.b64", "assets/data-p15.b64"];
+const WASM=["assets/wasm-p00.b64", "assets/wasm-p01.b64", "assets/wasm-p02.b64", "assets/wasm-p03.b64", "assets/wasm-p04.b64", "assets/wasm-p05.b64", "assets/wasm-p06.b64", "assets/wasm-p07.b64", "assets/wasm-p08.b64", "assets/wasm-p09.b64", "assets/wasm-p10.b64", "assets/wasm-p11.b64", "assets/wasm-p12.b64", "assets/wasm-p13.b64", "assets/wasm-p14.b64"];
 let done=0;const total=DATA.length+WASM.length;
 function tick(){done++;const p=Math.round(done/total*100);fill.style.width=p+'%';statusEl.textContent='Downloading game files… '+p+'%';}
 async function fetchChunk(url){
