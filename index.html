@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolute Dark — Browser Test</title>
+<link rel="icon" href="data:,">
+<style>
+ body{margin:0;background:#0b0e13;color:#e8e4d8;font-family:system-ui,sans-serif;text-align:center}
+ h1{font-size:22px;margin:14px 0 4px} p{margin:4px 12px;color:#b9b3a4;font-size:14px}
+ #wrap{max-width:1280px;margin:10px auto;padding:0 8px}
+ canvas{width:100%;aspect-ratio:16/9;background:#000;display:block}
+ #bar{height:10px;background:#222;border-radius:5px;margin:10px 0;overflow:hidden}
+ #fill{height:100%;width:0;background:#c9a227;transition:width .2s}
+ #status{font-size:15px;min-height:22px}
+ button{background:#1c2431;color:#e8e4d8;border:1px solid #445;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:14px}
+ .err{color:#ff9a8a}
+</style>
+</head>
+<body>
+<h1>Resolute Dark — Browser Test</h1>
+<p>Play in your browser, no download. Keyboard and mouse recommended, sound on. First load is about 94 MB, please wait for the menu.</p>
+<p>Controls: WASD move &middot; Mouse look &middot; E interact &middot; F flashlight &middot; Esc menu. Click the game first, then Start.</p>
+<div id="wrap">
+ <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+ <div id="bar"><div id="fill"></div></div>
+ <div id="status">Downloading game files… 0%</div>
+ <button id="fs">Fullscreen</button>
+ <p>Browser test build, not a final release. Known issues: the held flashlight pose is not final, a pickup prompt may stay on screen, and some rooms are still sparse.</p>
+</div>
+<script src="assets/build-webgl.loader.js"></script>
+<script>
+const statusEl=document.getElementById('status'),fill=document.getElementById('fill');
+const DATA=["assets/data-00.b64","assets/data-01.b64","assets/data-02.b64","assets/data-03.b64","assets/data-04.b64","assets/data-05.b64","assets/data-06.b64","assets/data-07.b64"];
+const WASM=["assets/wasm-00.b64","assets/wasm-01.b64","assets/wasm-02.b64","assets/wasm-03.b64","assets/wasm-04.b64","assets/wasm-05.b64","assets/wasm-06.b64","assets/wasm-07.b64"];
+let done=0;const total=DATA.length+WASM.length;
+function tick(){done++;const p=Math.round(done/total*100);fill.style.width=p+'%';statusEl.textContent='Downloading game files… '+p+'%';}
+async function fetchChunk(url){
+ for(let a=0;a<3;a++){
+  try{const r=await fetch(url);if(!r.ok)throw new Error(url+' HTTP '+r.status);
+   const t=await r.text();const bin=atob(t.trim());const u=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);tick();return u;}
+  catch(e){if(a===2)throw e;await new Promise(s=>setTimeout(s,800*(a+1)));}
+ }
+}
+async function assemble(urls,type){
+ const parts=await Promise.all(urls.map(fetchChunk));
+ return URL.createObjectURL(new Blob(parts,{type}));
+}
+document.getElementById('fs').onclick=()=>{const c=document.getElementById('unity-canvas');if(c.requestFullscreen)c.requestFullscreen();};
+(async()=>{
+ try{
+  const [dataUrl,codeUrl]=await Promise.all([assemble(DATA,'application/octet-stream'),assemble(WASM,'application/wasm')]);
+  statusEl.textContent='Starting game…';
+  const config={dataUrl,frameworkUrl:'assets/build-webgl.framework.js',codeUrl,streamingAssetsUrl:'StreamingAssets',companyName:'Resolute Dark',productName:'Resolute Dark',productVersion:'browser-test',matchWebGLToCanvasSize:false,
+   showBanner:(msg,type)=>{if(type==='error'){statusEl.className='err';statusEl.textContent=msg;}}};
+  const inst=await createUnityInstance(document.getElementById('unity-canvas'),config,p=>{
+    const pc=Math.round(p*100);fill.style.width=pc+'%';
+    statusEl.textContent=pc<100?('Starting game… '+pc+'%'):'Ready — click the game, then Start.';
+  });
+  window.unityInstance=inst;
+ }catch(e){
+  statusEl.className='err';
+  statusEl.textContent='Could not load the game files. Check your connection and reload the page. ('+e.message+')';
+  console.error(e);
+ }
+})();
+</script>
+</body>
+</html>
