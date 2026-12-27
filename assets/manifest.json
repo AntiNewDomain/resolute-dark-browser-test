@@ -18,8 +18,8 @@
    "assets/data-p14.b64",
    "assets/data-p15.b64"
   ],
-  "bytes": 47649122,
-  "md5": "117e64f10a5e021e44c8d4234fe27a37"
+  "bytes": 47535748,
+  "md5": "7bbab979ffd9b95b13187b96ffaa5653"
  },
  "wasm": {
   "chunks": [
@@ -39,7 +39,7 @@
    "assets/wasm-p13.b64",
    "assets/wasm-p14.b64"
   ],
-  "bytes": 45807662,
-  "md5": "dc98ff202de7ae49a3492d40fba7d69c"
+  "bytes": 45867899,
+  "md5": "97f5d62c3eebd5dc039a43dc943be211"
  }
 }
